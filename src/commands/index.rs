@@ -250,6 +250,7 @@ async fn run_blocking_mode(path: &Path, force: bool, config: &Config) -> Result<
 
     embed_pb.finish_and_clear();
 
+    store.begin()?;
     for file in &prepared_files {
         store.delete_file_chunks(&file.relative_path)?;
 
@@ -261,6 +262,7 @@ async fn run_blocking_mode(path: &Path, force: bool, config: &Config) -> Result<
 
         store.mark_file_indexed(&file.relative_path, &file.file_hash)?;
     }
+    store.commit()?;
 
     let stats = store.stats()?;
     println!(

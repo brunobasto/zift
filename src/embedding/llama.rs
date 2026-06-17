@@ -21,12 +21,12 @@ fn get_backend() -> &'static LlamaBackend {
     })
 }
 
-pub struct EmbeddingClient {
+pub struct LlamaEmbedder {
     model: Arc<LlamaModel>,
     model_name: String,
 }
 
-impl EmbeddingClient {
+impl LlamaEmbedder {
     pub fn new(model_name: Option<&str>) -> Result<Self> {
         let backend = get_backend();
 

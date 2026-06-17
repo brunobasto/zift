@@ -52,12 +52,16 @@ hex = "0.4"
 indicatif = "0.17"
 rayon = "1"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+tokenizers = { version = "0.21", default-features = false, features = ["fancy-regex"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 llama-cpp-2 = { version = "0.1.138", features = ["metal"] }
 
 [target.'cfg(not(target_os = "macos"))'.dependencies]
 llama-cpp-2 = { version = "0.1.138" }
+
+[build-dependencies]
+cc = "1"
 
 [profile.release]
 lto = true

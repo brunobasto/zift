@@ -110,6 +110,9 @@ enum Commands {
         #[arg(default_value = ".")]
         path: PathBuf,
     },
+    /// One-time setup: provision + pre-warm the embedding model so the first
+    /// index runs warm (compiles the Neural Engine program, then cached on disk).
+    Setup,
     /// Manage configuration
     Config {
         #[command(subcommand)]
@@ -193,6 +196,13 @@ async fn main() -> Result<()> {
         Some(Commands::Remove { path }) => handle_remove_command(&path),
         Some(Commands::Forget { path }) => handle_forget_command(&path),
         Some(Commands::Status { path }) => commands::status::run(&path).await,
+        Some(Commands::Setup) => {
+            println!("Setting up embedding model '{}' (one-time)...", config.model);
+            let client = crate::embedding::EmbeddingClient::new(Some(&config.model))?;
+            client.warm()?;
+            println!("\u{2713} Model ready \u{2014} the first index will run warm.");
+            Ok(())
+        }
         Some(Commands::Config { action }) => handle_config_command(action),
         None => {
             // No command and no query - show help

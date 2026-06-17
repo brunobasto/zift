@@ -16,6 +16,12 @@ impl VectorStore {
         let db_path = root_path.join(".zift.db");
         let conn = Connection::open(&db_path).context("Failed to open/create index database")?;
 
+        // Bulk-write friendly pragmas: WAL + relaxed fsync cut per-statement
+        // commit cost dramatically during from-scratch indexing.
+        conn.execute_batch(
+            "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY;",
+        )?;
+
         // Register regexp function
         conn.create_scalar_function(
             "regexp",
@@ -101,6 +107,18 @@ impl VectorStore {
             "INSERT OR REPLACE INTO metadata (key, value) VALUES ('dimension', ?1)",
             [dimension.to_string()],
         )?;
+        Ok(())
+    }
+
+    /// Begin a write transaction (batches commits during bulk indexing).
+    pub fn begin(&self) -> Result<()> {
+        self.conn.execute_batch("BEGIN")?;
+        Ok(())
+    }
+
+    /// Commit the current write transaction.
+    pub fn commit(&self) -> Result<()> {
+        self.conn.execute_batch("COMMIT")?;
         Ok(())
     }
 
